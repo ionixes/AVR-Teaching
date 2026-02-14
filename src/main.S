@@ -6,22 +6,21 @@
 
 .section .text
   .org 0x00
-  LDI R16, 0xff
-  OUT         _SFR_IO_ADDR (DDRD), R16
-L:
-  LDI R16, 0x01
-  LDI R17, 0xff
-L1: 
-  RCALL DELAY_1S
-  CP R17, R16
-  BRGE L
-  LSL R16
-  OUT         _SFR_IO_ADDR (PORTD), R16
-  RJMP L1
-  
-DELAY_1S:
+  SBI _SFR_IO_ADDR(DDRD), 2
+  CBI _SFR_IO_ADDR(DDRD), 4
+AGAIN:
+  RCALL DELAY
+  SBIC _SFR_IO_ADDR(PIND), 4
+  RJMP OVER
+  CBI _SFR_IO_ADDR(PORTD), 2
+  RJMP AGAIN
+OVER:
+  SBI _SFR_IO_ADDR(PORTD), 2
+  RJMP AGAIN
 
-                LDI         R20, 4
+DELAY:
+
+                LDI         R20, 40
 DELAY1:         LDI         R21, 250
 DELAY2:         LDI         R22, 250
 DELAY3:         DEC         R22

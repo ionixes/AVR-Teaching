@@ -41,22 +41,21 @@
 
 .section .text
   .org 0x00
-  LDI R16, 0xff
-  OUT ((((0x0A) + 0x20)) - 0x20), R16
-L:
-  LDI R16, 0x01
-  LDI R17, 0xff
-L1:
-  RCALL DELAY_1S
-  CP R17, R16
-  BRGE L
-  LSL R16
-  OUT ((((0x0B) + 0x20)) - 0x20), R16
-  RJMP L1
+  SBI ((((0x0A) + 0x20)) - 0x20), 2
+  CBI ((((0x0A) + 0x20)) - 0x20), 4
+AGAIN:
+  RCALL DELAY
+  SBIC ((((0x09) + 0x20)) - 0x20), 4
+  RJMP OVER
+  CBI ((((0x0B) + 0x20)) - 0x20), 2
+  RJMP AGAIN
+OVER:
+  SBI ((((0x0B) + 0x20)) - 0x20), 2
+  RJMP AGAIN
 
-DELAY_1S:
+DELAY:
 
-                LDI R20, 4
+                LDI R20, 40
 DELAY1: LDI R21, 250
 DELAY2: LDI R22, 250
 DELAY3: DEC R22
